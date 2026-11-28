@@ -54,7 +54,7 @@ export default class PyodideMontageProcessor extends MontageProcessor implements
         start: number,
         end: number,
         cachePart = true,
-        config?: ConfigChannelFilter & { excludeActiveFromAvg?: boolean }
+        config?: ConfigChannelFilter
     ) {
         // Check that cache is ready.
         if (!this._mutex) {
