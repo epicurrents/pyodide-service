@@ -193,7 +193,7 @@ export class PyodideMontageWorker extends WithPyodide(MontageWorker) {
         if (!this._montage) {
             // Create new montage processor.
             Log.debug(`Creating a new processor for montage ${data.montage}.`, SCOPE)
-            this._montage = new PyodideMontageProcessor(this._runPythonCode, this._settings)
+            this._montage = new PyodideMontageProcessor(this._runPythonCode.bind(this), this._settings)
         }
         this._montage.setupChannels(data.montage, data.config, data.setupChannels)
         return this._success(msgData)

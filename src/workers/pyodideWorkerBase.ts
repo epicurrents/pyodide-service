@@ -275,26 +275,6 @@ export function WithPyodide<TBase extends Constructor> (Base: TBase) {
         _loadingDone = false
         _loadWaiters = [] as (() => void)[]
 
-        /** Resolve once Pyodide setup has finished (or immediately if already done). */
-        _awaitLoad = () => {
-            if (this._loadingDone) {
-                return Promise.resolve()
-            }
-            return new Promise<void>((resolve) => {
-                this._loadWaiters.push(resolve)
-            })
-        }
-
-        /**
-         * Run Python in this worker's Pyodide. Kept as a field (not a method) so it
-         * can be passed as a callback; the body is the shared ``runPythonCode``.
-         */
-        _runPythonCode = (
-            code: string,
-            context: { [key: string]: unknown },
-            simulateDocument = false,
-        ): Promise<RunCodeResult> => runPythonCode(code, context, simulateDocument)
-
         /**
          * Run a handler this layer routes itself, answering the commission if it throws.
          *
@@ -316,6 +296,16 @@ export function WithPyodide<TBase extends Constructor> (Base: TBase) {
                     `Action '${message.data.action}' failed in the worker: ${reason}`
                 )
             }
+        }
+
+        /** Resolve once Pyodide setup has finished (or immediately if already done). */
+        _awaitLoad () {
+            if (this._loadingDone) {
+                return Promise.resolve()
+            }
+            return new Promise<void>((resolve) => {
+                this._loadWaiters.push(resolve)
+            })
         }
 
         /** Route a Python commission; setup must precede everything else. */
@@ -399,6 +389,18 @@ export function WithPyodide<TBase extends Constructor> (Base: TBase) {
             } else {
                 return base._success(msgData, { result: response })
             }
+        }
+
+        /**
+         * Run Python in this worker's Pyodide; the body is the shared ``runPythonCode``. A caller that keeps it as a
+         * callback binds it to the worker first.
+         */
+        _runPythonCode (
+            code: string,
+            context: { [key: string]: unknown },
+            simulateDocument = false,
+        ): Promise<RunCodeResult> {
+            return runPythonCode(code, context, simulateDocument)
         }
 
         /**
